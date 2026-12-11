@@ -62,6 +62,14 @@
     <span>Designado</span>
     <select id="f-designado"><option value="">Todos</option></select>
   </label>
+  <label class="campo">
+    <span>Subcontratada</span>
+    <select id="f-subcontratada">
+      <option value="">Todas</option>
+      <option value="MaxxGroup">MaxxGroup</option>
+      <option value="WT SERVIÇOS">WT SERVIÇOS</option>
+    </select>
+  </label>
   <label class="campo busca">
     <span>Buscar</span>
     <input id="f-busca" type="search" placeholder="WO, cliente, cidade, PIB…" autocomplete="off">
@@ -129,7 +137,26 @@
           <tr>
             <th>WO</th><th>Estado</th><th>Cidade</th><th>Status</th>
             <th>Designado</th><th>Sumário</th><th class="dir">Horas</th><th>SLA</th>
-            <th>OS</th><th>Agendamento</th><th>Hora</th><th>Técnico</th><th></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="painel painel-os">
+    <div class="painel-topo">
+      <h2>Gestão de atendimento presencial</h2>
+      <span class="painel-nota" id="os-nota"></span>
+    </div>
+    <ul class="os-indicadores" id="os-indicadores"></ul>
+    <div class="tabela-rolagem">
+      <table id="tabela-os">
+        <thead>
+          <tr>
+            <th>WO</th><th>Cidade</th><th>Subcontratada</th><th>OS</th>
+            <th>Agendamento</th><th>Hora</th><th>Status</th>
+            <th>Encaminhado há</th><th>Até o agendamento</th><th>Observações</th><th></th>
           </tr>
         </thead>
         <tbody></tbody>

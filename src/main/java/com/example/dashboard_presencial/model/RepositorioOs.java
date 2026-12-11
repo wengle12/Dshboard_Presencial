@@ -89,14 +89,45 @@ public class RepositorioOs {
     /** Grava ou atualiza a OS de um chamado. */
     public synchronized Map<String, String> salvar(String wo, String os, String dataAgendamento,
                                                    String horaAgendamento, String tecnico) {
+        return salvar(wo, os, dataAgendamento, horaAgendamento, tecnico, "", "", "");
+    }
+
+    /**
+     * Grava o controle presencial do chamado. Datas de encaminhamento e de
+     * registro da OS sao geradas aqui, no servidor, na primeira vez.
+     */
+    public synchronized Map<String, String> salvar(String wo, String os, String dataAgendamento,
+                                                   String horaAgendamento, String tecnico,
+                                                   String subcontratada, String status,
+                                                   String observacoes) {
+        String chave = limpar(wo);
+        Map<String, String> anterior = cache.get(chave);
+        String agora = LocalDateTime.now().format(ISO);
+
         Map<String, String> registro = new LinkedHashMap<>();
-        registro.put("wo", limpar(wo));
+        registro.put("wo", chave);
         registro.put("os", limpar(os));
         registro.put("data_agendamento", limpar(dataAgendamento));
         registro.put("hora_agendamento", limpar(horaAgendamento));
         registro.put("tecnico", limpar(tecnico));
-        registro.put("atualizado_em", LocalDateTime.now().format(ISO));
-        cache.put(registro.get("wo"), registro);
+        registro.put("subcontratada", limpar(subcontratada));
+        registro.put("status", limpar(status));
+        registro.put("observacoes", limpar(observacoes));
+
+        String encaminhado = anterior == null ? "" : anterior.getOrDefault("encaminhado_em", "");
+        if (encaminhado.isBlank() && !limpar(subcontratada).isBlank()) {
+            encaminhado = agora;
+        }
+        registro.put("encaminhado_em", encaminhado);
+
+        String osRegistrada = anterior == null ? "" : anterior.getOrDefault("os_registrada_em", "");
+        if (osRegistrada.isBlank() && !limpar(os).isBlank()) {
+            osRegistrada = agora;
+        }
+        registro.put("os_registrada_em", osRegistrada);
+        registro.put("atualizado_em", agora);
+
+        cache.put(chave, registro);
         gravar();
         return registro;
     }

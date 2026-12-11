@@ -80,7 +80,10 @@ public class ApiController {
                 corpo.getOrDefault("os", ""),
                 corpo.getOrDefault("data_agendamento", ""),
                 corpo.getOrDefault("hora_agendamento", ""),
-                corpo.getOrDefault("tecnico", ""));
+                corpo.getOrDefault("tecnico", ""),
+                corpo.getOrDefault("subcontratada", ""),
+                corpo.getOrDefault("status", ""),
+                corpo.getOrDefault("observacoes", ""));
         Map<String, Object> resposta = new LinkedHashMap<>();
         resposta.put("ok", !registro.get("wo").isBlank());
         resposta.put("registro", registro);
@@ -212,6 +215,12 @@ public class ApiController {
         linha.put("data_agendamento", os == null ? "" : os.getOrDefault("data_agendamento", ""));
         linha.put("hora_agendamento", os == null ? "" : os.getOrDefault("hora_agendamento", ""));
         linha.put("tecnico", os == null ? "" : os.getOrDefault("tecnico", ""));
+        linha.put("subcontratada", os == null ? "" : os.getOrDefault("subcontratada", ""));
+        linha.put("status_presencial", os == null ? "" : os.getOrDefault("status", ""));
+        linha.put("observacoes", os == null ? "" : os.getOrDefault("observacoes", ""));
+        linha.put("encaminhado_em", os == null ? "" : os.getOrDefault("encaminhado_em", ""));
+        linha.put("os_registrada_em", os == null ? "" : os.getOrDefault("os_registrada_em", ""));
+        linha.put("atualizado_em", os == null ? "" : os.getOrDefault("atualizado_em", ""));
         return linha;
     }
 
