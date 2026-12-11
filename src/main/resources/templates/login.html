@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar · Painel de Chamados Pendentes</title>
+<link rel="stylesheet" th:href="@{/css/login.css}" href="/css/login.css">
+</head>
+<body>
+
+<div class="fundo" aria-hidden="true">
+  <span class="brilho b1"></span>
+  <span class="brilho b2"></span>
+  <span class="brilho b3"></span>
+  <span class="brilho b4"></span>
+</div>
+
+<header class="topo">
+  <button class="menu" type="button" aria-label="Menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+  <img class="logo" th:src="@{/images/logo-montreal-correios.jpg}" src="/images/logo-montreal-correios.jpg"
+       alt="Montreal e Correios">
+  <div class="topo-dir">SUPAV · REDE NACIONAL</div>
+</header>
+
+<main class="centro">
+  <form class="cartao" th:action="@{/login}" method="post" novalidate>
+    <h1>Entre com seu usuário e senha</h1>
+
+    <p class="mensagem erro" th:if="${param.erro}" role="alert">Usuário ou senha inválidos</p>
+    <p class="mensagem aviso" th:if="${param.saiu}" role="status">Sessão encerrada.</p>
+
+    <label class="campo" for="usuario">
+      <span class="rotulo">Usuário</span>
+      <input id="usuario" name="usuario" type="text" placeholder="Digite seu usuário"
+             autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
+    </label>
+
+    <label class="campo" for="senha">
+      <span class="rotulo">Senha</span>
+      <span class="com-olho">
+        <input id="senha" name="senha" type="password" placeholder="Digite a senha"
+               autocomplete="current-password" required>
+        <button class="olho" type="button" id="olho" aria-label="Mostrar senha" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </button>
+      </span>
+    </label>
+
+    <button class="entrar" type="submit">ENTRAR</button>
+  </form>
+</main>
+
+<footer class="rodape">
+  Acesso restrito aos técnicos do <strong>SUPAV</strong>. Empresa Brasileira de Correios e Telégrafos
+</footer>
+
+<script th:src="@{/js/login.js}" src="/js/login.js"></script>
+</body>
+</html>

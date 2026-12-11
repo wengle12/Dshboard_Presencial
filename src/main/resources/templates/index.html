@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title th:text="${titulo}">Painel de Chamados Pendentes</title>
+<link rel="stylesheet" th:href="@{/vendor/leaflet/leaflet.css}" href="/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" th:href="@{/css/dashboard.css}" href="/css/dashboard.css">
+</head>
+<body th:attr="data-intervalo=${intervalo}" data-intervalo="30">
+
+<header class="topo">
+  <div class="marca">
+    <img class="marca-selo" src="/images/logo-montreal-correios.jpg" alt="Montreal e Correios">
+    <div>
+      <h1>Chamados Presenciais</h1>
+      <p>Supervisão Técnica · CTR792_2026</p>
+    </div>
+  </div>
+
+  <nav class="modos" id="modos" role="tablist" aria-label="Modalidade de atendimento">
+    <button class="modo ativo" data-modalidade="TODOS" role="tab">Todos</button>
+    <button class="modo" data-modalidade="PRESENCIAL AUTORIZADO" role="tab">Presencial Autorizado</button>
+    <button class="modo" data-modalidade="DEMAIS" role="tab">Demais chamados</button>
+  </nav>
+
+  <div class="relogio">
+    <div class="hora" id="hora">--:--:--</div>
+    <div class="data" id="data">—</div>
+  </div>
+
+  <div class="acoes">
+    <span class="atualizacao" id="atualizacao">carregando...</span>
+    <button class="botao-icone" id="tela-cheia" title="Tela cheia (F11)">⛶</button>
+    <a class="topo-link" id="link-rede" href="/" target="_blank" rel="noopener"
+       title="Endereço para abrir na rede">carregando...</a>
+    <button class="topo-copiar" id="copiar-link" type="button" title="Copiar o endereço">Copiar</button>
+    <form class="form-sair" th:action="@{/sair}" method="post">
+      <button class="botao-sair" type="submit" title="Sair do painel" aria-label="Sair do painel">Sair</button>
+    </form>
+  </div>
+</header>
+
+<section class="filtros" aria-label="Filtros">
+  <label class="campo">
+    <span>Estado</span>
+    <select id="f-estado"><option value="">Todos</option></select>
+  </label>
+  <label class="campo">
+    <span>Status</span>
+    <select id="f-status"><option value="">Todos</option></select>
+  </label>
+  <label class="campo">
+    <span>Faixa de pendência</span>
+    <select id="f-faixa"><option value="">Todas</option></select>
+  </label>
+  <label class="campo">
+    <span>Categoria</span>
+    <select id="f-cat1"><option value="">Todas</option></select>
+  </label>
+  <label class="campo">
+    <span>Designado</span>
+    <select id="f-designado"><option value="">Todos</option></select>
+  </label>
+  <label class="campo busca">
+    <span>Buscar</span>
+    <input id="f-busca" type="search" placeholder="WO, cliente, cidade, PIB…" autocomplete="off">
+  </label>
+  <button class="botao-limpar" id="limpar">Limpar filtros</button>
+</section>
+
+<section class="kpis" id="kpis"></section>
+
+<div class="alerta-critico" id="alerta-critico" hidden></div>
+
+<main class="grade">
+  <section class="painel painel-mapa">
+    <div class="painel-topo">
+      <h2>Mapa de chamados por cidade</h2>
+      <span class="painel-nota" id="mapa-nota"></span>
+    </div>
+    <div id="mapa" class="mapa"></div>
+    <div class="legenda-mapa">
+      <span><i class="ponto verde"></i>Dentro do prazo</span>
+      <span><i class="ponto vermelho"></i>Em risco</span>
+      <span class="legenda-tam">tamanho = volume</span>
+    </div>
+  </section>
+
+  <section class="painel painel-status">
+    <div class="painel-topo"><h2>Chamados por status</h2></div>
+    <div class="donut-area">
+      <svg class="donut" viewBox="0 0 120 120" id="donut-status"></svg>
+      <div class="donut-centro">
+        <strong id="donut-total">0</strong>
+        <span>chamados</span>
+      </div>
+    </div>
+    <ul class="legenda" id="legenda-status"></ul>
+  </section>
+
+  <section class="painel painel-sla">
+    <div class="painel-topo"><h2>Faixa de pendência da planilha</h2></div>
+    <div class="barra-empilhada" id="sla-empilhada"></div>
+    <ul class="lista-sla" id="lista-sla"></ul>
+  </section>
+
+  <section class="painel painel-estado">
+    <div class="painel-topo"><h2>Chamados por estado</h2></div>
+    <ul class="barras" id="barras-estado"></ul>
+  </section>
+
+  <section class="painel painel-designado">
+    <div class="painel-topo">
+      <h2>Designado: carga e SLA</h2>
+      <span class="painel-nota" id="designado-nota"></span>
+    </div>
+    <ul class="barras" id="barras-designado"></ul>
+  </section>
+
+  <section class="painel painel-tabela">
+    <div class="painel-topo">
+      <h2>Chamados com maior tempo de pendência</h2>
+      <span class="painel-nota" id="tabela-nota"></span>
+    </div>
+    <div class="tabela-rolagem">
+      <table id="tabela">
+        <thead>
+          <tr>
+            <th>WO</th><th>Estado</th><th>Cidade</th><th>Status</th>
+            <th>Designado</th><th>Sumário</th><th class="dir">Horas</th><th>SLA</th>
+            <th>OS</th><th>Agendamento</th><th>Hora</th><th>Técnico</th><th></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div class="aviso" id="aviso" hidden></div>
+<footer class="assinatura">Desenvolvido por <strong>Wengle Silva</strong></footer>
+
+<script th:src="@{/vendor/leaflet/leaflet.js}" src="/vendor/leaflet/leaflet.js"></script>
+<script th:src="@{/js/brasil-mascara.js}" src="/js/brasil-mascara.js"></script>
+<script th:src="@{/js/dashboard.js}" src="/js/dashboard.js"></script>
+</body>
+</html>

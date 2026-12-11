@@ -1,0 +1,273 @@
+/* ==========================================================================
+   Tela de acesso ao painel — tema escuro com brilhos coloridos
+   ========================================================================== */
+
+:root {
+  --bg: #08080f;
+  --bg-topo: #0b0b16;
+  --cartao: #14141f;
+  --cartao-2: #1a1a28;
+  --borda: #2a2a3d;
+  --borda-foco: #7c3aed;
+  --texto: #f2f3f8;
+  --texto-2: #a9adc0;
+  --texto-3: #7b7f95;
+  --roxo: #7c3aed;
+  --roxo-claro: #8b5cf6;
+  --vermelho: #f87171;
+  --verde: #34d399;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--texto);
+  font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------- brilhos */
+.fundo {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.brilho {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.62;
+}
+
+.b1 { width: clamp(320px, 46vw, 760px); height: clamp(320px, 46vw, 760px); left: -8vw;  top: 16vh;  background: #6d28d9; }
+.b2 { width: clamp(280px, 38vw, 640px); height: clamp(280px, 38vw, 640px); left: 20vw;  top: 32vh;  background: #b91c1c; opacity: 0.50; }
+.b3 { width: clamp(260px, 34vw, 580px); height: clamp(260px, 34vw, 580px); right: 4vw;  top: 8vh;   background: #1d4ed8; opacity: 0.48; }
+.b4 { width: clamp(240px, 30vw, 520px); height: clamp(240px, 30vw, 520px); right: 16vw; bottom: -6vh; background: #a21caf; opacity: 0.50; }
+
+/* --------------------------------------------------------------- topo */
+.topo {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 76px;
+  padding: 0 26px;
+  background: rgba(9, 9, 18, 0.92);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(6px);
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.menu span {
+  display: block;
+  width: 24px;
+  height: 2px;
+  border-radius: 2px;
+  background: #e7e9f3;
+}
+
+.logo {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.topo-dir {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--texto-2);
+  text-transform: uppercase;
+}
+
+/* -------------------------------------------------------------- cartao */
+.centro {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+}
+
+.cartao {
+  width: 100%;
+  max-width: 470px;
+  padding: 34px 36px 36px;
+  background: linear-gradient(180deg, #16161f 0%, #12121b 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+}
+
+.cartao h1 {
+  margin-bottom: 26px;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+}
+
+/* ----------------------------------------------------------- mensagens */
+.mensagem {
+  margin: -10px 0 18px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.mensagem.erro {
+  color: var(--vermelho);
+  background: rgba(248, 113, 113, 0.10);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+}
+
+.mensagem.aviso {
+  color: var(--verde);
+  background: rgba(52, 211, 153, 0.10);
+  border: 1px solid rgba(52, 211, 153, 0.32);
+}
+
+/* -------------------------------------------------------------- campos */
+.campo {
+  display: block;
+  margin-bottom: 20px;
+}
+
+.rotulo {
+  display: block;
+  margin-bottom: 9px;
+  font-size: 14px;
+  color: var(--texto-2);
+}
+
+.campo input {
+  width: 100%;
+  height: 50px;
+  padding: 0 15px;
+  font-size: 15px;
+  font-family: inherit;
+  color: var(--texto);
+  background: var(--cartao-2);
+  border: 1px solid var(--borda);
+  border-radius: 9px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.campo input::placeholder { color: var(--texto-3); }
+
+.campo input:focus {
+  border-color: var(--borda-foco);
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.22);
+}
+
+/* botao de mostrar/ocultar a senha */
+.com-olho {
+  position: relative;
+  display: block;
+}
+
+.com-olho input { padding-right: 50px; }
+
+.olho {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: var(--texto-2);
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.olho:hover { color: var(--texto); background: rgba(255, 255, 255, 0.06); }
+
+.olho:focus-visible {
+  outline: 2px solid var(--roxo-claro);
+  outline-offset: 1px;
+}
+
+.olho.ativo { color: var(--roxo-claro); }
+
+/* -------------------------------------------------------------- entrar */
+.entrar {
+  width: 100%;
+  height: 50px;
+  margin-top: 6px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #ffffff;
+  background: var(--roxo);
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.05s ease;
+}
+
+.entrar:hover { background: var(--roxo-claro); }
+.entrar:active { transform: translateY(1px); }
+
+.entrar:focus-visible {
+  outline: 2px solid #c4b5fd;
+  outline-offset: 2px;
+}
+
+/* -------------------------------------------------------------- rodape */
+.rodape {
+  position: relative;
+  z-index: 2;
+  padding: 18px 20px 22px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--texto-3);
+}
+
+.rodape strong { color: #e7c94a; font-weight: 700; }
+
+/* ------------------------------------------------------------ responsivo */
+@media (max-width: 560px) {
+  .topo { height: 64px; padding: 0 16px; gap: 12px; }
+  .logo { width: 38px; height: 38px; }
+  .topo-dir { font-size: 10.5px; letter-spacing: 0.08em; }
+  .cartao { padding: 26px 22px 28px; border-radius: 14px; }
+  .cartao h1 { font-size: 18px; }
+}
