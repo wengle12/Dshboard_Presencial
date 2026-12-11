@@ -440,7 +440,7 @@
     $("tabela-nota").textContent = topo.length + " de " + lista.length + " chamados";
 
     if (!topo.length) {
-      corpo.innerHTML = '<tr><td colspan="8" class="vazio">Nenhum chamado com os filtros atuais</td></tr>';
+      corpo.innerHTML = '<tr><td colspan="9" class="vazio">Nenhum chamado com os filtros atuais</td></tr>';
       return;
     }
 
@@ -460,8 +460,16 @@
         "<td>" + esc(r.sumario) + "</td>" +
         '<td class="dir">' + esc(horas) + "</td>" +
         '<td><span class="etiqueta ' + clsSla + '">' + esc(r.situacao_sla) + "</span></td>" +
+        '<td><button class="os-abrir' + ((r.os || r.subcontratada) ? " preenchido" : "") +
+          '" type="button" data-wo="' + esc(r.wo) + '">OS</button></td>' +
         "</tr>";
     }).join("");
+
+    Array.prototype.forEach.call(corpo.querySelectorAll(".os-abrir"), function (botao) {
+      botao.addEventListener("click", function () {
+        abrirGaveta(botao.getAttribute("data-wo"));
+      });
+    });
   }
 
   /* ------------------------------------------- gestao presencial (OS) --- */
@@ -488,12 +496,10 @@
   }
 
   function renderOs(lista) {
-    var corpo = document.querySelector("#tabela-os tbody");
-    var nota = $("os-nota");
     var indicadores = $("os-indicadores");
+    if (!indicadores) { return; }
 
     var comOs = lista.filter(function (r) { return r.subcontratada || r.os; });
-    nota.textContent = comOs.length + " de " + lista.length + " com controle preenchido";
 
     var contagem = {};
     STATUS_OS.forEach(function (s) { contagem[s] = 0; });
@@ -524,70 +530,74 @@
     });
     indicadores.innerHTML = html;
 
-    if (!lista.length) {
-      corpo.innerHTML = '<tr><td colspan="11" class="vazio">Nenhum chamado com os filtros atuais</td></tr>';
-      return;
-    }
-
-    corpo.innerHTML = lista.map(function (r) {
-      var encaminhado = horasEntre(r.encaminhado_em);
-      var ateAgendamento = null;
-      if (r.data_agendamento) {
-        var alvo = Date.parse(r.data_agendamento + "T" + (r.hora_agendamento || "00:00") + ":00");
-        if (!isNaN(alvo)) ateAgendamento = (alvo - Date.now()) / 3600000;
-      }
-      var vencido = ateAgendamento != null && ateAgendamento < 0;
-      var opcoes = STATUS_OS.map(function (s) {
-        return '<option value="' + esc(s) + '"' +
-          (s === r.status_presencial ? " selected" : "") + ">" + esc(s) + "</option>";
-      }).join("");
-      var subs = ["", "MaxxGroup", "WT SERVIÇOS"].map(function (s) {
-        return '<option value="' + esc(s) + '"' +
-          (s === r.subcontratada ? " selected" : "") + ">" + (s || "—") + "</option>";
-      }).join("");
-
-      return '<tr data-wo="' + esc(r.wo) + '">' +
-        '<td class="wo">' + esc(r.wo) + "</td>" +
-        "<td>" + esc(r.cidade) + "/" + esc(r.uf) + "</td>" +
-        '<td><select class="os-campo os-sub">' + subs + "</select></td>" +
-        '<td><input class="os-campo os-numero" value="' + esc(r.os) + '" placeholder="OS"></td>' +
-        '<td><input class="os-campo os-data" type="date" value="' + esc(r.data_agendamento) + '"></td>' +
-        '<td><input class="os-campo os-hora" type="time" value="' + esc(r.hora_agendamento) + '"></td>' +
-        '<td><select class="os-campo os-status">' + opcoes + "</select></td>" +
-        '<td class="' + (encaminhado != null && encaminhado > 8 ? "prazo-risco" : "") + '">' +
-          esc(duracao(encaminhado)) + "</td>" +
-        '<td class="' + (vencido ? "prazo-risco" : "") + '">' +
-          esc(ateAgendamento == null ? "—" : duracao(ateAgendamento)) + "</td>" +
-        '<td><input class="os-campo os-obs" value="' + esc(r.observacoes) + '" placeholder="Observações"></td>' +
-        '<td><button class="os-salvar" type="button">Salvar</button></td>' +
-        "</tr>";
-    }).join("");
-
-    Array.prototype.forEach.call(corpo.querySelectorAll(".os-salvar"), function (botao) {
-      botao.addEventListener("click", function () { salvarOs(botao.closest("tr")); });
-    });
   }
 
   /* ------------------------------------------------------- OS do chamado */
-  function salvarOs(linha) {
-    var wo = linha.getAttribute("data-wo");
-    var corpo = {
-      wo: wo,
-      os: linha.querySelector(".os-numero").value,
-      data_agendamento: linha.querySelector(".os-data").value,
-      hora_agendamento: linha.querySelector(".os-hora").value,
-      subcontratada: linha.querySelector(".os-sub").value,
-      status: linha.querySelector(".os-status").value,
-      observacoes: linha.querySelector(".os-obs").value
-    };
-    var botao = linha.querySelector(".os-salvar");
+  var gavetaWo = null;
+
+  function abrirGaveta(wo) {
+    var r = (estado.registros || []).filter(function (x) { return x.wo === wo; })[0];
+    if (!r) { return; }
+    gavetaWo = wo;
+
+    $("gaveta-wo").textContent = r.wo;
+    $("gaveta-local").textContent = (r.cidade || "—") + "/" + (r.uf || "—") +
+      " · " + (r.designado || "sem designado");
+    $("gaveta-status").textContent = r.status_presencial || "Aguardando encaminhamento";
+
+    $("g-sub").value = r.subcontratada || "";
+    $("g-os").value = r.os || "";
+    $("g-data").value = r.data_agendamento || "";
+    $("g-hora").value = r.hora_agendamento || "";
+    $("g-obs").value = r.observacoes || "";
+
+    $("g-status").innerHTML = STATUS_OS.map(function (s) {
+      return '<option value="' + esc(s) + '">' + esc(s) + "</option>";
+    }).join("");
+    $("g-status").value = r.status_presencial || STATUS_OS[0];
+
+    var encaminhado = horasEntre(r.encaminhado_em);
+    $("g-encaminhado").textContent = encaminhado == null ? "—" : duracao(encaminhado);
+
+    var ate = null;
+    if (r.data_agendamento) {
+      var alvo = Date.parse(r.data_agendamento + "T" + (r.hora_agendamento || "00:00") + ":00");
+      if (!isNaN(alvo)) { ate = (alvo - Date.now()) / 3600000; }
+    }
+    var elAte = $("g-ate");
+    elAte.textContent = ate == null ? "—" : duracao(ate);
+    elAte.classList.toggle("prazo-risco", ate != null && ate < 0);
+
+    $("g-registro").textContent = r.atualizado_em
+      ? "Último registro: " + r.atualizado_em.replace("T", " às ").slice(0, 16)
+      : "Sem registro de OS para este chamado";
+
+    $("gaveta").hidden = false;
+  }
+
+  function fecharGaveta() {
+    $("gaveta").hidden = true;
+    gavetaWo = null;
+  }
+
+  function salvarGaveta() {
+    if (!gavetaWo) { return; }
+    var botao = $("g-salvar");
     botao.disabled = true;
     botao.textContent = "Salvando";
 
     fetch("/api/os", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(corpo)
+      body: JSON.stringify({
+        wo: gavetaWo,
+        os: $("g-os").value,
+        data_agendamento: $("g-data").value,
+        hora_agendamento: $("g-hora").value,
+        subcontratada: $("g-sub").value,
+        status: $("g-status").value,
+        observacoes: $("g-obs").value
+      })
     })
       .then(function (r) { return r.json(); })
       .then(function (json) {
@@ -1044,6 +1054,12 @@
     });
     window.addEventListener("focus", voltou);
     window.addEventListener("pageshow", voltou);
+
+    $("gaveta-fechar").addEventListener("click", fecharGaveta);
+    $("g-salvar").addEventListener("click", salvarGaveta);
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && !$("gaveta").hidden) { fecharGaveta(); }
+    });
 
     ligarEventos();
     ligarFaixaAcesso();
