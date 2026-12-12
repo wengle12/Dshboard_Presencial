@@ -619,7 +619,12 @@
         if (!json) { return; }
         botao.textContent = json.ok ? "Salvo" : "Erro";
         botao.classList.toggle("ok", !!json.ok);
-        if (json.ok) { carregar(false); }
+        if (json.ok) {
+          var woSalvo = gavetaWo;
+          carregar(false).then(function () {
+            if (woSalvo && gavetaWo === woSalvo) { abrirGaveta(woSalvo); }
+          });
+        }
         setTimeout(function () {
           botao.disabled = false;
           botao.textContent = "Salvar";
