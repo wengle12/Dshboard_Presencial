@@ -40,4 +40,5 @@ out/
 data/os.json
 porta.txt
 *.log
+dist.zip
 
