@@ -63,7 +63,18 @@ public class SecurityConfig {
                         .logoutSuccessUrl("/login?saiu")
                         .invalidateHttpSession(true)
                         .deleteCookies("JSESSIONID")
-                        .permitAll());
+                        .permitAll())
+                // Sem sessao, a API responde 401 em JSON em vez de redirecionar
+                // para /login: o fetch do painel recebia HTML e mostrava "Erro".
+                .exceptionHandling(excecao -> excecao.authenticationEntryPoint((req, res, e) -> {
+                    if (req.getRequestURI().startsWith("/api/")) {
+                        res.setStatus(401);
+                        res.setContentType("application/json;charset=UTF-8");
+                        res.getWriter().write("{\"ok\":false,\"erro\":\"sessao_expirada\"}");
+                    } else {
+                        res.sendRedirect("/login");
+                    }
+                }));
         return http.build();
     }
 }

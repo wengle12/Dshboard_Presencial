@@ -599,8 +599,24 @@
         observacoes: $("g-obs").value
       })
     })
-      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (r.status === 401) {
+          botao.textContent = "Sessão expirada";
+          setTimeout(function () { window.location.href = "/login"; }, 1200);
+          return null;
+        }
+        if (!r.ok) {
+          botao.textContent = "Erro " + r.status;
+          setTimeout(function () {
+            botao.disabled = false;
+            botao.textContent = "Salvar";
+          }, 2200);
+          return null;
+        }
+        return r.json();
+      })
       .then(function (json) {
+        if (!json) { return; }
         botao.textContent = json.ok ? "Salvo" : "Erro";
         botao.classList.toggle("ok", !!json.ok);
         if (json.ok) { carregar(false); }
