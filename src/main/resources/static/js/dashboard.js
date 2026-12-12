@@ -25,7 +25,7 @@
   var estado = {
     registros: [],
     meta: {},
-    filtros: { modalidade: "TODOS", estado: "", status: "", faixa: "", cat1: "", designado: "", subcontratada: "", cidade: "", busca: "" },
+    filtros: { modalidade: "TODOS", estado: "", status: "", faixa: "", cat1: "", designado: "", cidade: "", busca: "" },
     mapa: null,
     camada: null,
     carregado: false,
@@ -112,7 +112,6 @@
       if (f.faixa && r.faixa !== f.faixa) return false;
       if (f.cat1 && r.cat1 !== f.cat1) return false;
       if (f.designado && r.designado !== f.designado) return false;
-      if (f.subcontratada && r.subcontratada !== f.subcontratada) return false;
       if (f.cidade && r.cidade !== f.cidade) return false;
       if (busca) {
         var alvo = [r.wo, r.requisicao, r.cliente, r.cidade, r.uf, r.estado, r.pib, r.mcu,
@@ -440,7 +439,7 @@
     $("tabela-nota").textContent = topo.length + " de " + lista.length + " chamados";
 
     if (!topo.length) {
-      corpo.innerHTML = '<tr><td colspan="9" class="vazio">Nenhum chamado com os filtros atuais</td></tr>';
+      corpo.innerHTML = '<tr><td colspan="8" class="vazio">Nenhum chamado com os filtros atuais</td></tr>';
       return;
     }
 
@@ -460,183 +459,8 @@
         "<td>" + esc(r.sumario) + "</td>" +
         '<td class="dir">' + esc(horas) + "</td>" +
         '<td><span class="etiqueta ' + clsSla + '">' + esc(r.situacao_sla) + "</span></td>" +
-        '<td><button class="os-abrir' + ((r.os || r.subcontratada) ? " preenchido" : "") +
-          '" type="button" data-wo="' + esc(r.wo) + '">OS</button></td>' +
         "</tr>";
     }).join("");
-
-    Array.prototype.forEach.call(corpo.querySelectorAll(".os-abrir"), function (botao) {
-      botao.addEventListener("click", function () {
-        abrirGaveta(botao.getAttribute("data-wo"));
-      });
-    });
-  }
-
-  /* ------------------------------------------- gestao presencial (OS) --- */
-  var STATUS_OS = ["Aguardando encaminhamento", "Encaminhado à subcontratada",
-                   "Aguardando OS", "Aguardando agendamento", "Agendado",
-                   "Em atendimento", "Agendamento vencido", "Finalizado"];
-
-  function horasEntre(iso) {
-    if (!iso) return null;
-    var t = Date.parse(iso);
-    if (isNaN(t)) return null;
-    return (Date.now() - t) / 3600000;
-  }
-
-  function duracao(horas) {
-    if (horas == null) return "—";
-    var sinal = horas < 0 ? "-" : "";
-    var h = Math.abs(horas);
-    var dias = Math.floor(h / 24);
-    var resto = Math.floor(h % 24);
-    var min = Math.floor((h * 60) % 60);
-    if (dias > 0) return sinal + dias + "d " + resto + "h " + min + "min";
-    return sinal + resto + "h " + min + "min";
-  }
-
-  function renderOs(lista) {
-    var indicadores = $("os-indicadores");
-    if (!indicadores) { return; }
-
-    var comOs = lista.filter(function (r) { return r.subcontratada || r.os; });
-
-    var contagem = {};
-    STATUS_OS.forEach(function (s) { contagem[s] = 0; });
-    lista.forEach(function (r) {
-      var s = r.status_presencial || "Aguardando encaminhamento";
-      contagem[s] = (contagem[s] || 0) + 1;
-    });
-
-    var porSub = {};
-    lista.forEach(function (r) {
-      var nome = r.subcontratada || "Sem subcontratada";
-      porSub[nome] = (porSub[nome] || 0) + 1;
-    });
-
-    var cartoes = [
-      ["Aguardando OS", contagem["Aguardando OS"] || 0],
-      ["Sem agendamento", (contagem["Aguardando agendamento"] || 0) + (contagem["Aguardando encaminhamento"] || 0)],
-      ["Agendados", contagem["Agendado"] || 0],
-      ["Em atendimento", contagem["Em atendimento"] || 0],
-      ["Agendamento vencido", contagem["Agendamento vencido"] || 0],
-      ["Finalizados", contagem["Finalizado"] || 0]
-    ];
-    var html = cartoes.map(function (c) {
-      return '<li><span>' + esc(c[0]) + "</span><strong>" + c[1] + "</strong></li>";
-    }).join("");
-    Object.keys(porSub).forEach(function (nome) {
-      html += '<li class="sub"><span>' + esc(nome) + "</span><strong>" + porSub[nome] + "</strong></li>";
-    });
-    indicadores.innerHTML = html;
-
-  }
-
-  /* ------------------------------------------------------- OS do chamado */
-  var gavetaWo = null;
-
-  function abrirGaveta(wo) {
-    var r = (estado.registros || []).filter(function (x) { return x.wo === wo; })[0];
-    if (!r) { return; }
-    gavetaWo = wo;
-
-    $("gaveta-wo").textContent = r.wo;
-    $("gaveta-local").textContent = (r.cidade || "—") + "/" + (r.uf || "—") +
-      " · " + (r.designado || "sem designado");
-    $("gaveta-status").textContent = r.status_presencial || "Aguardando encaminhamento";
-
-    $("g-sub").value = r.subcontratada || "";
-    $("g-os").value = r.os || "";
-    $("g-data").value = r.data_agendamento || "";
-    $("g-hora").value = r.hora_agendamento || "";
-    $("g-obs").value = r.observacoes || "";
-
-    $("g-status").innerHTML = STATUS_OS.map(function (s) {
-      return '<option value="' + esc(s) + '">' + esc(s) + "</option>";
-    }).join("");
-    $("g-status").value = r.status_presencial || STATUS_OS[0];
-
-    var encaminhado = horasEntre(r.encaminhado_em);
-    $("g-encaminhado").textContent = encaminhado == null ? "—" : duracao(encaminhado);
-
-    var ate = null;
-    if (r.data_agendamento) {
-      var alvo = Date.parse(r.data_agendamento + "T" + (r.hora_agendamento || "00:00") + ":00");
-      if (!isNaN(alvo)) { ate = (alvo - Date.now()) / 3600000; }
-    }
-    var elAte = $("g-ate");
-    elAte.textContent = ate == null ? "—" : duracao(ate);
-    elAte.classList.toggle("prazo-risco", ate != null && ate < 0);
-
-    $("g-registro").textContent = r.atualizado_em
-      ? "Último registro: " + r.atualizado_em.replace("T", " às ").slice(0, 16)
-      : "Sem registro de OS para este chamado";
-
-    $("gaveta").hidden = false;
-  }
-
-  function fecharGaveta() {
-    $("gaveta").hidden = true;
-    gavetaWo = null;
-  }
-
-  function salvarGaveta() {
-    if (!gavetaWo) { return; }
-    var botao = $("g-salvar");
-    botao.disabled = true;
-    botao.textContent = "Salvando";
-
-    fetch("/api/os", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        wo: gavetaWo,
-        os: $("g-os").value,
-        data_agendamento: $("g-data").value,
-        hora_agendamento: $("g-hora").value,
-        subcontratada: $("g-sub").value,
-        status: $("g-status").value,
-        observacoes: $("g-obs").value
-      })
-    })
-      .then(function (r) {
-        if (r.status === 401) {
-          botao.textContent = "Sessão expirada";
-          setTimeout(function () { window.location.href = "/login"; }, 1200);
-          return null;
-        }
-        if (!r.ok) {
-          botao.textContent = "Erro " + r.status;
-          setTimeout(function () {
-            botao.disabled = false;
-            botao.textContent = "Salvar";
-          }, 2200);
-          return null;
-        }
-        return r.json();
-      })
-      .then(function (json) {
-        if (!json) { return; }
-        botao.textContent = json.ok ? "Salvo" : "Erro";
-        botao.classList.toggle("ok", !!json.ok);
-        if (json.ok) {
-          var woSalvo = gavetaWo;
-          carregar(false).then(function () {
-            if (woSalvo && gavetaWo === woSalvo) { abrirGaveta(woSalvo); }
-          });
-        }
-        setTimeout(function () {
-          botao.disabled = false;
-          botao.textContent = "Salvar";
-        }, 1600);
-      })
-      .catch(function () {
-        botao.textContent = "Erro";
-        setTimeout(function () {
-          botao.disabled = false;
-          botao.textContent = "Salvar";
-        }, 1600);
-      });
   }
 
   /* ------------------------------------------------- designado: carga e SLA */
@@ -773,7 +597,6 @@
     renderDesignados(lista);
     renderMapa(lista);
     renderTabela(lista);
-    renderOs(lista);
     renderAlerta();
 
     document.querySelectorAll(".modo").forEach(function (b) {
@@ -877,7 +700,7 @@
     });
 
     var mapaSelects = { "f-estado": "estado", "f-status": "status", "f-faixa": "faixa",
-                        "f-cat1": "cat1", "f-designado": "designado", "f-subcontratada": "subcontratada" };
+                        "f-cat1": "cat1", "f-designado": "designado" };
     Object.keys(mapaSelects).forEach(function (id) {
       $(id).addEventListener("change", function (ev) {
         estado.filtros[mapaSelects[id]] = ev.target.value;
@@ -898,7 +721,7 @@
     $("limpar").addEventListener("click", function () {
       estado.filtros = { modalidade: "TODOS", estado: "", status: "", faixa: "", cat1: "",
                          designado: "", cidade: "", busca: "" };
-      ["f-estado", "f-status", "f-faixa", "f-cat1", "f-designado", "f-subcontratada", "f-busca"].forEach(function (id) {
+      ["f-estado", "f-status", "f-faixa", "f-cat1", "f-designado", "f-busca"].forEach(function (id) {
         $(id).value = "";
       });
       atualizar();
@@ -1075,12 +898,6 @@
     });
     window.addEventListener("focus", voltou);
     window.addEventListener("pageshow", voltou);
-
-    $("gaveta-fechar").addEventListener("click", fecharGaveta);
-    $("g-salvar").addEventListener("click", salvarGaveta);
-    document.addEventListener("keydown", function (ev) {
-      if (ev.key === "Escape" && !$("gaveta").hidden) { fecharGaveta(); }
-    });
 
     ligarEventos();
     ligarFaixaAcesso();

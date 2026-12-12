@@ -62,14 +62,6 @@
     <span>Designado</span>
     <select id="f-designado"><option value="">Todos</option></select>
   </label>
-  <label class="campo">
-    <span>Subcontratada</span>
-    <select id="f-subcontratada">
-      <option value="">Todas</option>
-      <option value="MaxxGroup">MaxxGroup</option>
-      <option value="WT SERVIÇOS">WT SERVIÇOS</option>
-    </select>
-  </label>
   <label class="campo busca">
     <span>Buscar</span>
     <input id="f-busca" type="search" placeholder="WO, cliente, cidade, PIB…" autocomplete="off">
@@ -136,68 +128,14 @@
         <thead>
           <tr>
             <th>WO</th><th>Estado</th><th>Cidade</th><th>Status</th>
-            <th>Designado</th><th>Sumário</th><th class="dir">Horas</th><th>SLA</th><th>OS</th>
+            <th>Designado</th><th>Sumário</th><th class="dir">Horas</th><th>SLA</th>
           </tr>
         </thead>
         <tbody></tbody>
       </table>
     </div>
   </section>
-
-  <section class="painel painel-os" hidden></section>
 </main>
-
-<aside class="gaveta" id="gaveta" hidden>
-  <div class="gaveta-topo">
-    <div class="gaveta-identidade">
-      <span class="gaveta-etiqueta" id="gaveta-status">Aguardando encaminhamento</span>
-      <h2 id="gaveta-wo">WO</h2>
-      <p class="gaveta-local" id="gaveta-local"></p>
-    </div>
-    <button class="gaveta-fechar" id="gaveta-fechar" type="button" aria-label="Fechar">×</button>
-  </div>
-  <div class="gaveta-corpo">
-    <ul class="os-indicadores" id="os-indicadores"></ul>
-    <label class="gaveta-campo">
-      <span>Subcontratada responsável</span>
-      <select class="os-campo os-sub" id="g-sub">
-        <option value="">—</option>
-        <option value="MaxxGroup">MaxxGroup</option>
-        <option value="WT SERVIÇOS">WT SERVIÇOS</option>
-      </select>
-    </label>
-    <label class="gaveta-campo">
-      <span>Número da OS</span>
-      <input class="os-campo os-numero" id="g-os" placeholder="Informe o número da OS">
-    </label>
-    <div class="gaveta-dupla">
-      <label class="gaveta-campo">
-        <span>Data do agendamento</span>
-        <input class="os-campo os-data" id="g-data" type="date">
-      </label>
-      <label class="gaveta-campo">
-        <span>Horário</span>
-        <input class="os-campo os-hora" id="g-hora" type="time">
-      </label>
-    </div>
-    <label class="gaveta-campo">
-      <span>Status do atendimento presencial</span>
-      <select class="os-campo os-status" id="g-status"></select>
-    </label>
-    <div class="gaveta-contadores">
-      <div><span>Encaminhado há</span><strong id="g-encaminhado">—</strong></div>
-      <div><span>Tempo até o agendamento</span><strong id="g-ate">—</strong></div>
-    </div>
-    <label class="gaveta-campo">
-      <span>Observações do atendimento</span>
-      <textarea class="os-campo os-obs" id="g-obs" rows="3" placeholder="Registre informações sobre o atendimento..."></textarea>
-    </label>
-    <p class="gaveta-registro" id="g-registro"></p>
-  </div>
-  <div class="gaveta-rodape">
-    <button class="os-salvar" id="g-salvar" type="button">Salvar</button>
-  </div>
-</aside>
 
 <div class="aviso" id="aviso" hidden></div>
 <footer class="assinatura">Desenvolvido por <strong>Wengle Silva</strong></footer>

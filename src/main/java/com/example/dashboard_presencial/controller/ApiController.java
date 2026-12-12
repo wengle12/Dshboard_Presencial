@@ -16,21 +16,15 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.dashboard_presencial.model.Chamado;
 import com.example.dashboard_presencial.model.RepositorioChamados;
-import com.example.dashboard_presencial.model.RepositorioOs;
 
 /**
- * API consumida pelo painel: dados completos, OS digitada no painel,
- * verificacao de saude e exportacao.
+ * API consumida pelo painel: dados completos, verificacao de saude e exportacao.
  */
 @RestController
 public class ApiController {
@@ -42,20 +36,16 @@ public class ApiController {
             {"cat1", "Categoria"}, {"cat2", "Subcategoria"}, {"cat3", "Detalhe"},
             {"sumario", "Sumario"}, {"prioridade", "Prioridade"},
             {"horas_distribuicao", "Horas desde a distribuicao"}, {"situacao_sla", "Situacao SLA"},
-            {"os", "OS"}, {"data_agendamento", "Data do agendamento"},
-            {"hora_agendamento", "Hora do agendamento"}, {"tecnico", "Tecnico"},
             {"data_abertura", "Data abertura"}, {"data_atribuicao", "Data atribuicao"},
             {"pib", "PIB"}, {"mcu", "MCU"}, {"local", "Local de atendimento"},
     };
 
     private final RepositorioChamados repositorio;
-    private final RepositorioOs repositorioOs;
     private final String versao;
 
-    public ApiController(RepositorioChamados repositorio, RepositorioOs repositorioOs,
+    public ApiController(RepositorioChamados repositorio,
                          @Value("${painel.versao:0}") String versao) {
         this.repositorio = repositorio;
-        this.repositorioOs = repositorioOs;
         this.versao = versao;
     }
 
@@ -69,34 +59,6 @@ public class ApiController {
         corpo.put("meta", repositorio.meta());
         corpo.put("registros", registros);
         return corpo;
-    }
-
-    /** Grava a OS digitada no painel para um chamado. */
-    @PostMapping("/api/os")
-    public Map<String, Object> salvarOs(@RequestBody Map<String, String> corpo) {
-        String wo = corpo.getOrDefault("wo", "");
-        Map<String, String> registro = repositorioOs.salvar(
-                wo,
-                corpo.getOrDefault("os", ""),
-                corpo.getOrDefault("data_agendamento", ""),
-                corpo.getOrDefault("hora_agendamento", ""),
-                corpo.getOrDefault("tecnico", ""),
-                corpo.getOrDefault("subcontratada", ""),
-                corpo.getOrDefault("status", ""),
-                corpo.getOrDefault("observacoes", ""));
-        Map<String, Object> resposta = new LinkedHashMap<>();
-        resposta.put("ok", !registro.get("wo").isBlank());
-        resposta.put("registro", registro);
-        return resposta;
-    }
-
-    /** Apaga a OS de um chamado. */
-    @DeleteMapping("/api/os/{wo}")
-    public Map<String, Object> removerOs(@PathVariable String wo) {
-        repositorioOs.remover(wo);
-        Map<String, Object> resposta = new LinkedHashMap<>();
-        resposta.put("ok", true);
-        return resposta;
     }
 
     @GetMapping("/api/saude")
@@ -209,18 +171,6 @@ public class ApiController {
         linha.put("lat", c.lat());
         linha.put("lon", c.lon());
         linha.put("cidade_aproximada", c.cidadeAproximada());
-
-        Map<String, String> os = repositorioOs.buscar(c.wo());
-        linha.put("os", os == null ? "" : os.getOrDefault("os", ""));
-        linha.put("data_agendamento", os == null ? "" : os.getOrDefault("data_agendamento", ""));
-        linha.put("hora_agendamento", os == null ? "" : os.getOrDefault("hora_agendamento", ""));
-        linha.put("tecnico", os == null ? "" : os.getOrDefault("tecnico", ""));
-        linha.put("subcontratada", os == null ? "" : os.getOrDefault("subcontratada", ""));
-        linha.put("status_presencial", os == null ? "" : os.getOrDefault("status", ""));
-        linha.put("observacoes", os == null ? "" : os.getOrDefault("observacoes", ""));
-        linha.put("encaminhado_em", os == null ? "" : os.getOrDefault("encaminhado_em", ""));
-        linha.put("os_registrada_em", os == null ? "" : os.getOrDefault("os_registrada_em", ""));
-        linha.put("atualizado_em", os == null ? "" : os.getOrDefault("atualizado_em", ""));
         return linha;
     }
 
