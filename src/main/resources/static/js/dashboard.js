@@ -911,3 +911,30 @@
     iniciar();
   }
 })();
+
+/* ------------------------------------------------------ tema claro/escuro --- */
+(function () {
+  var raiz = document.documentElement;
+  var botao = document.getElementById("tema");
+  if (!botao) { return; }
+
+  function atual() {
+    return raiz.getAttribute("data-tema") === "claro" ? "claro" : "escuro";
+  }
+
+  function pintar() {
+    var claro = atual() === "claro";
+    botao.textContent = claro ? "☾" : "☀";
+    botao.setAttribute("aria-pressed", claro ? "true" : "false");
+    botao.title = claro ? "Mudar para o modo escuro" : "Mudar para o modo claro";
+  }
+
+  botao.addEventListener("click", function () {
+    var novo = atual() === "claro" ? "escuro" : "claro";
+    raiz.setAttribute("data-tema", novo);
+    try { localStorage.setItem("painel-tema", novo); } catch (e) {}
+    pintar();
+  });
+
+  pintar();
+})();

@@ -6,6 +6,16 @@
 <title th:text="${titulo}">Painel de Chamados Pendentes</title>
 <link rel="stylesheet" th:href="@{/vendor/leaflet/leaflet.css}" href="/vendor/leaflet/leaflet.css">
 <link rel="stylesheet" th:href="@{/css/dashboard.css}" href="/css/dashboard.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("painel-tema");
+      if (t === "claro" || t === "escuro") {
+        document.documentElement.setAttribute("data-tema", t);
+      }
+    } catch (e) {}
+  })();
+</script>
 </head>
 <body th:attr="data-intervalo=${intervalo}" data-intervalo="30">
 
@@ -31,6 +41,8 @@
 
   <div class="acoes">
     <span class="atualizacao" id="atualizacao">carregando...</span>
+    <button class="botao-icone botao-tema" id="tema" type="button"
+            title="Alternar modo claro e escuro" aria-label="Alternar modo claro e escuro">☀</button>
     <button class="botao-icone" id="tela-cheia" title="Tela cheia (F11)">⛶</button>
     <a class="topo-link" id="link-rede" href="/" target="_blank" rel="noopener"
        title="Endereço para abrir na rede">carregando...</a>
