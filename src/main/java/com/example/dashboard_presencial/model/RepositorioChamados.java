@@ -211,10 +211,6 @@ public class RepositorioChamados {
                 if (chamado.wo().isBlank() || !vistos.add(chamado.wo())) {
                     continue;
                 }
-                // Este painel atende somente o grupo de tecnico presencial.
-                if (!chamado.modalidade().startsWith("PRESENCIAL")) {
-                    continue;
-                }
                 chamados.add(chamado);
             }
         }
