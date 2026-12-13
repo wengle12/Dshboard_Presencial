@@ -35,7 +35,7 @@ public class ApiController {
             {"modalidade", "Modalidade"}, {"grupo", "Grupo"}, {"designado", "Designado"},
             {"cat1", "Categoria"}, {"cat2", "Subcategoria"}, {"cat3", "Detalhe"},
             {"sumario", "Sumario"}, {"prioridade", "Prioridade"},
-            {"horas_distribuicao", "Horas desde a distribuicao"}, {"situacao_sla", "Situacao SLA"},
+            {"horas_distribuicao", "Horas desde a distribuicao"}, {"situacao_sla", "Situacao SLA (4h padrao / 8h presencial)"},
             {"data_abertura", "Data abertura"}, {"data_atribuicao", "Data atribuicao"},
             {"pib", "PIB"}, {"mcu", "MCU"}, {"local", "Local de atendimento"},
     };

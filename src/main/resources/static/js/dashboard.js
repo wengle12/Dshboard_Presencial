@@ -189,7 +189,7 @@
         pe: pct(andamento, total) + "% do recorte" },
       { rotulo: "Designados", valor: nf.format(designado), cor: "#f59e0b",
         pe: pct(designado, total) + "% do recorte" },
-      { rotulo: "SLA em risco (> 8h)", valor: nf.format(criticos), cor: "#ef4444", critico: true,
+      { rotulo: "SLA em risco (4h padrão / 8h presencial)", valor: nf.format(criticos), cor: "#ef4444", critico: true,
         pe: pct(criticos, total) + "% do recorte" },
       { rotulo: "Tempo médio", valor: nf1.format(media), cor: "#22d3ee", sufixo: "h",
         pe: "mediana " + nf1.format(mediana) + "h" },

@@ -66,8 +66,11 @@ public record Chamado(
     /** Primeira linha de dados (1-based). */
     public static final int LINHA_INICIAL = 9;
 
-    /** Prazo de atendimento presencial, em horas, contado da distribuição. */
-    public static final double PRAZO_HORAS = 8.0;
+    /** Prazo do atendimento padrão, em horas, contado da distribuição. */
+    public static final double PRAZO_PADRAO_HORAS = 4.0;
+
+    /** Prazo do atendimento presencial, em horas, contado da distribuição. */
+    public static final double PRAZO_PRESENCIAL_HORAS = 8.0;
 
     private static final Pattern CORTE_LOCAL = Pattern.compile(
             "(Informe a localidade|Informe sua localiza|PIB\\s*:|Matr[íi]cula|Telefone|Localiza[çc][ãa]o f[íi]sica|"
@@ -120,7 +123,7 @@ public record Chamado(
                 horas,
                 horasDistribuicao,
                 modalidadeDoGrupo(grupo),
-                situacaoSla(horasDistribuicao),
+                situacaoSla(horasDistribuicao, modalidadeDoGrupo(grupo)),
                 geo.cidade(),
                 geo.lat(),
                 geo.lon(),
@@ -182,13 +185,22 @@ public record Chamado(
 
     /**
      * Regra deste painel: o relógio começa na distribuição (DATA ATRIBUICAO).
-     * Até 8 horas o chamado está dentro do prazo; acima disso, em risco.
+     * O prazo depende da modalidade: 4 horas para o atendimento padrão e
+     * 8 horas para o presencial (autorizado ou agendado).
      */
-    static String situacaoSla(Double horasDistribuicao) {
+    static String situacaoSla(Double horasDistribuicao, String modalidade) {
         if (horasDistribuicao == null) {
             return "Sem distribuição";
         }
-        return horasDistribuicao <= PRAZO_HORAS ? "Dentro do prazo" : "Em risco";
+        return horasDistribuicao <= prazoHoras(modalidade) ? "Dentro do prazo" : "Em risco";
+    }
+
+    /** Prazo em horas conforme a modalidade do chamado. */
+    public static double prazoHoras(String modalidade) {
+        if (modalidade != null && modalidade.startsWith("PRESENCIAL")) {
+            return PRAZO_PRESENCIAL_HORAS;
+        }
+        return PRAZO_PADRAO_HORAS;
     }
 
     /** Horas corridas desde a distribuição até agora. */
