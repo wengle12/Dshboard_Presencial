@@ -1185,3 +1185,98 @@ html[data-tema="claro"] .etiqueta.sla-ok { color: #15803d; background: rgba(21, 
 html[data-tema="claro"] .etiqueta.sla-atencao { color: #92400e; background: rgba(180, 83, 9, .10); border-color: rgba(180, 83, 9, .30); }
 html[data-tema="claro"] .etiqueta.sla-critico { color: #b91c1c; background: rgba(185, 28, 28, .10); border-color: rgba(185, 28, 28, .30); }
 html[data-tema="claro"] .painel-nota { color: #4a5f80; }
+
+/* --------------------------------------------------- gaveta de detalhe do chamado */
+#tabela tbody tr[data-wo] { cursor: pointer; }
+
+.gaveta-fundo {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 8, 16, .62);
+  z-index: 40;
+}
+
+.gaveta {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(460px, 94vw);
+  background: var(--painel);
+  border-left: 1px solid var(--borda-forte);
+  box-shadow: -18px 0 48px rgba(0, 0, 0, .38);
+  z-index: 41;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.gaveta-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--borda);
+}
+
+.gaveta-topo h2 {
+  margin: 0;
+  font-size: 15px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--texto);
+}
+
+.gaveta-fechar {
+  border: 1px solid var(--borda-forte);
+  background: var(--painel-2);
+  color: var(--texto);
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.gaveta-fechar:hover { border-color: var(--acento); color: var(--acento); }
+
+.gaveta-campos {
+  margin: 0;
+  padding: 8px 18px 24px;
+  overflow-y: auto;
+}
+
+.gaveta-campos > div {
+  display: grid;
+  grid-template-columns: 42% 58%;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--borda);
+}
+
+.gaveta-campos dt {
+  color: var(--texto-3);
+  font-size: 12px;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+
+.gaveta-campos dd {
+  margin: 0;
+  color: var(--texto);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+body.gaveta-aberta { overflow: hidden; }
+
+html[data-tema="claro"] .gaveta { background: #ffffff; border-left-color: #d3dded; }
+html[data-tema="claro"] .gaveta-fundo { background: rgba(15, 32, 58, .38); }
+html[data-tema="claro"] .gaveta-topo { border-bottom-color: #e2e9f3; }
+html[data-tema="claro"] .gaveta-topo h2 { color: #0f2a4a; }
+html[data-tema="claro"] .gaveta-fechar { background: #f2f6fb; border-color: #d3dded; color: #0f2a4a; }
+html[data-tema="claro"] .gaveta-campos > div { border-bottom-color: #e2e9f3; }
+html[data-tema="claro"] .gaveta-campos dt { color: #4a5f80; }
+html[data-tema="claro"] .gaveta-campos dd { color: #0f2a4a; }

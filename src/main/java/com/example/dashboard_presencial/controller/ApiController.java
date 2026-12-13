@@ -149,6 +149,8 @@ public class ApiController {
         linha.put("uf", c.uf());
         linha.put("cidade", c.cidade());
         linha.put("cliente", c.cliente());
+        linha.put("matricula", c.matricula());
+        linha.put("descricao", c.descricao());
         linha.put("status", c.status());
         linha.put("modalidade", c.modalidade());
         linha.put("grupo", c.grupo());

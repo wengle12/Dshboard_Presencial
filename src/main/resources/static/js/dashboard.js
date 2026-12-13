@@ -443,6 +443,7 @@
       return;
     }
 
+    window.__registros = topo;
     corpo.innerHTML = topo.map(function (r) {
       var clsStatus = r.status === "Em Andamento" ? "andamento"
                     : r.status === "Designado" ? "designado" : "outro";
@@ -937,4 +938,89 @@
   });
 
   pintar();
+})();
+
+/* --------------------------------------------------- gaveta de detalhe do chamado */
+(function () {
+  "use strict";
+
+  var gaveta = document.getElementById("gaveta");
+  var fundo = document.getElementById("gaveta-fundo");
+  var campos = document.getElementById("gaveta-campos");
+  var titulo = document.getElementById("gaveta-titulo");
+  var fechar = document.getElementById("gaveta-fechar");
+  if (!gaveta || !fundo || !campos || !titulo || !fechar) return;
+
+  var CAMPOS = [
+    ["WO", "wo"],
+    ["Requisição", "requisicao"],
+    ["Cat. Op. 1", "cat1"],
+    ["Cat. Op. 2", "cat2"],
+    ["Cat. Op. 3", "cat3"],
+    ["Matrícula", "matricula"],
+    ["Cliente", "cliente"],
+    ["Estado", "estado"],
+    ["Cidade", "cidade"],
+    ["MCU", "mcu"],
+    ["Descrição", "descricao"],
+    ["Sumário", "sumario"],
+    ["Prioridade", "prioridade"],
+    ["Status", "status"],
+    ["Data de atribuição", "data_atribuicao"],
+    ["Grupo", "grupo"],
+    ["Pessoa designada", "designado"],
+    ["PIB", "pib"],
+    ["Data de abertura", "data_abertura"],
+    ["Faixa de pendência", "faixa"],
+    ["Tempo de pendência", "tempo"],
+    ["Horas desde a atribuição", "horas_distribuicao"],
+    ["Modalidade", "modalidade"],
+    ["Situação do SLA", "situacao_sla"]
+  ];
+
+  function esc(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function valor(registro, chave) {
+    var v = registro[chave];
+    if (v == null || v === "") return "—";
+    if (chave === "horas_distribuicao") return Number(v).toFixed(1) + "h";
+    return String(v);
+  }
+
+  function abrir(registro) {
+    titulo.textContent = registro.wo || "Chamado";
+    campos.innerHTML = CAMPOS.map(function (par) {
+      return "<div><dt>" + esc(par[0]) + "</dt><dd>" + esc(valor(registro, par[1])) + "</dd></div>";
+    }).join("");
+    gaveta.hidden = false;
+    fundo.hidden = false;
+    document.body.classList.add("gaveta-aberta");
+    fechar.focus();
+  }
+
+  function sair() {
+    gaveta.hidden = true;
+    fundo.hidden = true;
+    document.body.classList.remove("gaveta-aberta");
+  }
+
+  document.addEventListener("click", function (ev) {
+    var linha = ev.target.closest ? ev.target.closest("#tabela tbody tr[data-wo]") : null;
+    if (!linha) return;
+    var wo = linha.getAttribute("data-wo");
+    var registro = (window.__registros || []).filter(function (r) {
+      return r.wo === wo;
+    })[0];
+    if (registro) abrir(registro);
+  });
+
+  fechar.addEventListener("click", sair);
+  fundo.addEventListener("click", sair);
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && !gaveta.hidden) sair();
+  });
 })();
